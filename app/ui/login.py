@@ -35,38 +35,41 @@ def _submit_auth_request(
     st.rerun()
 
 def render_login(api_url: str) -> None:
-    st.subheader("Zaloguj się lub utwórz konto")
+    with st.container(border=True):
+        st.subheader("Zaloguj się lub utwórz konto")
     login_column, register_column = st.columns(2, gap="large")
 
     with login_column:
-        st.markdown("### Logowanie")
-        with st.form("login_form"):
-            email = st.text_input("Adres e-mail", key="login_email")
-            password = st.text_input(
-                "Hasło", type="password", key="login_password"
-            )
-            submitted = st.form_submit_button("Zaloguj się", use_container_width=True)
+        with st.container(border=True):
+            st.markdown("### Logowanie")
+            with st.form("login_form"):
+                email = st.text_input("Adres e-mail", key="login_email")
+                password = st.text_input(
+                    "Hasło", type="password", key="login_password"
+                )
+                submitted = st.form_submit_button("Zaloguj się", use_container_width=True)
 
         if submitted:
             _submit_auth_request(api_url, "login", email, password)
 
     with register_column:
-        st.markdown("### Rejestracja")
-        with st.form("register_form"):
-            email = st.text_input("Adres e-mail", key="register_email")
-            password = st.text_input(
-                "Hasło (co najmniej 8 znaków)",
-                type="password",
-                key="register_password",
-            )
-            password_confirmation = st.text_input(
-                "Powtórz hasło",
-                type="password",
-                key="register_password_confirmation",
-            )
-            submitted = st.form_submit_button(
-                "Utwórz konto", use_container_width=True
-            )
+        with st.container(border=True):
+            st.markdown("### Rejestracja")
+            with st.form("register_form"):
+                email = st.text_input("Adres e-mail", key="register_email")
+                password = st.text_input(
+                    "Hasło (co najmniej 8 znaków)",
+                    type="password",
+                    key="register_password",
+                )
+                password_confirmation = st.text_input(
+                    "Powtórz hasło",
+                    type="password",
+                    key="register_password_confirmation",
+                )
+                submitted = st.form_submit_button(
+                    "Utwórz konto", use_container_width=True
+                )
 
         if submitted:
             if password != password_confirmation:

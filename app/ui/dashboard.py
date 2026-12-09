@@ -4,127 +4,178 @@ import requests
 import streamlit as st
 
 from login import render_login
+from create_email import render_create_email
+from email_details import render_email_dialog
 
 API_URL = os.getenv("API_URL", "http://127.0.0.1:8000")
+CATEGORIES = {
+    "Wszystkie": None,
+    "Społeczność": 2,
+    "Praca": 3,
+    "Spam": 4,
+    "Kosz": 5,
+}
 
 st.set_page_config(
     page_title="Email Assistant",
     page_icon="📧",
     layout="wide",
+    initial_sidebar_state="expanded",
 )
 
-st.title("📧 Email Assistant")
-st.caption("Inteligentny asystent poczty elektronicznej")
+def _auth_headers() -> dict[str, str]:
+    token = st.session_state.get("auth_token")
+    return {"Authorization": f"Bearer {token}"} if token else {}
 
-if not st.session_state.get("auth_token"):
-    render_login(API_URL)
-    st.stop()
+def _logout() -> None:
+    try:
+        response = requests.post(
+            f"{API_URL}/auth/logout",
+            headers=_auth_headers(),
+            timeout=10,
+        )
+        if response.status_code not in (200, 401):
+            response.raise_for_status()
+    except requests.RequestException as error:
+        st.error("Nie udało się unieważnić sesji na serwerze.")
+        st.caption(str(error))
 
-with st.sidebar:
-    st.caption(f"Zalogowano jako {st.session_state['user_email']}")
-    if st.button("Wyloguj"):
-        try:
-            logout_response = requests.post(
-                f"{API_URL}/auth/logout",
-                headers={
-                    "Authorization": f"Bearer {st.session_state['auth_token']}"
-                },
-                timeout=10,
-            )
-            if logout_response.status_code not in (200, 401):
-                logout_response.raise_for_status()
-        except requests.RequestException as error:
-            st.error("Nie udało się unieważnić sesji na serwerze.")
-            st.caption(str(error))
-        else:
-            st.session_state.pop("auth_token", None)
-            st.session_state.pop("user_email", None)
-            st.rerun()
+    st.session_state.pop("auth_token", None)
+    st.session_state.pop("user_email", None)
+    st.rerun()
 
-tab1, tab2 = st.tabs([
-    "📥 Skrzynka odbiorcza",
-    "➕ Dodaj wiadomość",
-])
-
-with tab1:
-    st.subheader("Odebrane wiadomości")
-
+def _fetch_emails() -> list[dict] | None:
     try:
         response = requests.get(
             f"{API_URL}/emails",
-            headers={
-                "Authorization": f"Bearer {st.session_state['auth_token']}"
-            },
+            headers=_auth_headers(),
             timeout=10,
         )
+        if response.status_code == 401:
+            st.session_state.pop("auth_token", None)
+            st.session_state.pop("user_email", None)
+            st.error("Sesja wygasła. Zaloguj się ponownie.")
+            st.rerun()
         response.raise_for_status()
-        emails = response.json()
-
-        if not emails:
-            st.info("Brak wiadomości w bazie danych.")
-
-        for email in emails:
-            with st.expander(
-                f"📩 Od: {email['sender_email']} → Do: {email['recipient_email']}"
-            ):
-                st.write(f"**Od:** {email['sender_email']}")
-                st.write(f"**Do:** {email['recipient_email']}")
-                st.write(
-                    f"**Data:** {email['received_at']}"
-                )
-                st.divider()
-                st.write(email["body"])
-
-                st.button(
-                    "🤖 Analizuj przez AI",
-                    key=f"analyze_{email['email_id']}",
-                    disabled=True,
-                    help="Funkcja dostępna w kolejnym etapie",
-                )
-
+        return response.json()
     except requests.RequestException as error:
-        st.error(
-            "Nie udało się połączyć z FastAPI. "
-            "Sprawdź, czy backend działa."
-        )
+        st.error("Nie udało się pobrać wiadomości.")
         st.caption(str(error))
+        return None
 
-with tab2:
-    st.subheader("Nowa wiadomość testowa")
+def _render_sidebar(*, show_categories: bool = True) -> None:
+    with st.sidebar:
+        with st.container(border=True):
+            st.subheader("Konto")
+            st.caption(st.session_state.get("user_email", ""))
+            if st.button("Wyloguj", use_container_width=True):
+                _logout()
 
-    with st.form("email_form"):
-        recipient_email = st.text_input("E-mail odbiorcy")
-        body = st.text_area("Treść wiadomości")
+        with st.container(border=True):
+            st.subheader("Nawigacja")
+            if st.button("Skrzynka", use_container_width=True):
+                st.session_state.pop("page", None)
+                st.rerun()
+            if st.button("Napisz wiadomość", use_container_width=True):
+                st.session_state["page"] = "create"
+                st.rerun()
 
-        submitted = st.form_submit_button(
-            "Zapisz wiadomość"
+        if show_categories:
+            with st.container(border=True):
+                st.subheader("Kategorie")
+                for category_name in CATEGORIES:
+                    with st.container(border=True):
+                        selected = (
+                            st.session_state.get("selected_category", "Wszystkie")
+                            == category_name
+                        )
+                        if st.button(
+                            category_name,
+                            key=f"category_{category_name}",
+                            use_container_width=True,
+                            type="primary" if selected else "secondary",
+                        ):
+                            st.session_state["selected_category"] = category_name
+                            st.rerun()
+
+def _render_dashboard(emails: list[dict]) -> None:
+    _render_sidebar(show_categories=True)
+    with st.container(border=True):
+        st.title("Email Assistant")
+        st.caption("Inteligentny asystent poczty elektronicznej")
+
+    selected_category = st.session_state.get("selected_category", "Wszystkie")
+
+    category_id = CATEGORIES[selected_category]
+    filtered_emails = emails
+    if category_id is not None:
+        filtered_emails = [
+            email
+            for email in emails
+            if email["category_id"] == category_id
+        ]
+
+    with st.container(border=True):
+        st.subheader(selected_category)
+    if not filtered_emails:
+        with st.container(border=True):
+            st.info("Brak wiadomości w tej kategorii.")
+        return
+
+    for email in filtered_emails:
+        with st.container(border=True):
+            sender_column, action_column = st.columns([5, 1])
+            with sender_column:
+                st.markdown(f"**Od:** {email['sender_email']}")
+                st.caption(f"{email['received_at']}")
+                preview = email["body"].strip().replace("\n", " ")
+                st.write(preview[:180] + ("..." if len(preview) > 180 else ""))
+            with action_column:
+                if st.button(
+                    "Otwórz",
+                    key=f"open_{email['email_id']}",
+                    use_container_width=True,
+                ):
+                    st.session_state["selected_email_id"] = email["email_id"]
+
+    selected_email_id = st.session_state.get("selected_email_id")
+    if selected_email_id is not None:
+        selected_email = next(
+            (
+                email
+                for email in emails
+                if email["email_id"] == selected_email_id
+            ),
+            None,
         )
+        if selected_email:
+            render_email_dialog(selected_email)
+        else:
+            st.session_state.pop("selected_email_id", None)
 
-        if submitted:
-            if not sender.strip() or not subject.strip() or not body.strip():
-                st.warning("Wypełnij wszystkie pola.")
-            else:
-                try:
-                    response = requests.post(
-                        f"{API_URL}/emails",
-                        headers={
-                            "Authorization": f"Bearer {st.session_state['auth_token']}"
-                        },
-                        json={
-                            "sender": sender,
-                            "subject": subject,
-                            "body": body,
-                        },
-                        timeout=10,
-                    )
-                    response.raise_for_status()
+if not st.session_state.get("auth_token"):
+    st.session_state.pop("page", None)
+    render_login(API_URL)
+    st.stop()
 
-                    st.success(
-                        "Wiadomość została zapisana!"
-                    )
+if st.session_state.get("page") == "create":
+    _render_sidebar(show_categories=False)
+    title_column, back_column = st.columns([5, 1])
+    with title_column:
+        with st.container(border=True):
+            st.title("Nowa wiadomość")
+    with back_column:
+        with st.container(border=True):
+            if st.button("Powrót", use_container_width=True):
+                st.session_state.pop("page", None)
+                st.rerun()
+    render_create_email(
+        API_URL,
+        _auth_headers(),
+        st.session_state.pop("compose_email", None),
+    )
+    st.stop()
 
-                except requests.RequestException as error:
-                    st.error(
-                        "Nie udało się zapisać wiadomości."
-                    )
-                    st.caption(str(error))
+emails = _fetch_emails()
+if emails is not None:
+    _render_dashboard(emails)
