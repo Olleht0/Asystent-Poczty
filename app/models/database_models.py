@@ -14,6 +14,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.database.connection import Base
 
 class User(Base):
+    """Reprezentuje konto użytkownika z unikatowym adresem e-mail i hasłem."""
     __tablename__ = "users"
 
     user_id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -21,6 +22,7 @@ class User(Base):
     password: Mapped[str] = mapped_column(Text, nullable=False)
 
 class UserSession(Base):
+    """Przechowuje skrót tokenu logowania, właściciela sesji i datę wygaśnięcia."""
     __tablename__ = "user_sessions"
 
     session_id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -31,24 +33,28 @@ class UserSession(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
 class State(Base):
+    """Definiuje słownik możliwych stanów wiadomości."""
     __tablename__ = "states"
 
     state_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
 
 class Category(Base):
+    """Definiuje słownik kategorii przypisywanych wiadomościom."""
     __tablename__ = "categories"
 
     category_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
 
 class Priority(Base):
+    """Definiuje słownik poziomów ważności używanych w analizie."""
     __tablename__ = "priorities"
 
     priority_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
 
 class Email(Base):
+    """Przechowuje wiadomość wraz z nadawcą, odbiorcą, datą i kategorią."""
     __tablename__ = "emails"
 
     email_id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -68,6 +74,7 @@ class Email(Base):
     )
 
 class Task(Base):
+    """Reprezentuje zadanie użytkownika z terminem, statusem i weryfikacją."""
     __tablename__ = "tasks"
     __table_args__ = (
         CheckConstraint(
@@ -88,6 +95,7 @@ class Task(Base):
     verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 class Analysis(Base):
+    """Zapisuje wynik analizy wiadomości, jej priorytet i podsumowanie."""
     __tablename__ = "analysis"
 
     analysis_id: Mapped[int] = mapped_column(Integer, primary_key=True)
