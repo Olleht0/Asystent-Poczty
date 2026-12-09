@@ -20,6 +20,10 @@ DbSession = Annotated[Session, Depends(get_db)]
 
 
 def _email_select():
+    """Buduje zapytanie pobierające wiadomości i adresy nadawców oraz odbiorców.
+    
+    Zwraca: Instrukcję SQLAlchemy z połączeniami do dwóch aliasów tabeli users.
+    """
     sender = aliased(User)
     recipient = aliased(User)
     return (
@@ -32,6 +36,16 @@ def _email_select():
 def _email_response(
     email: Email, sender_email: str, recipient_email: str
 ) -> EmailRead:
+    """Przekształca rekord wiadomości i adresy użytkowników w schemat API.
+    
+    email: Rekord wiadomości z bazy danych.
+    
+    sender_email: Adres e-mail nadawcy.
+    
+    recipient_email: Adres e-mail odbiorcy.
+    
+    Zwraca: Obiekt EmailRead gotowy do serializacji.
+    """
     return EmailRead(
         email_id=email.email_id,
         sender_email=sender_email,
@@ -45,6 +59,14 @@ def _email_response(
 
 @router.get("", response_model=list[EmailRead])
 def get_emails(db: DbSession, user: Annotated[User, Depends(get_current_user)]):
+    """Pobiera wiadomości otrzymane przez bieżącego użytkownika.
+    
+    db: Sesja bazy danych.
+    
+    user: Uwierzytelniony odbiorca wiadomości.
+    
+    Zwraca: Listę wiadomości uporządkowaną malejąco według identyfikatora.
+    """
     statement = (
         _email_select()
         .where(Email.recipient_id == user.user_id)
@@ -58,6 +80,16 @@ def get_email(
     db: DbSession,
     user: Annotated[User, Depends(get_current_user)],
 ):
+    """Pobiera wskazaną wiadomość należącą do bieżącego odbiorcy.
+    
+    email_id: Identyfikator wyszukiwanej wiadomości.
+    
+    db: Sesja bazy danych.
+    
+    user: Uwierzytelniony odbiorca wiadomości.
+    
+    Zwraca: Dane wiadomości; brak uprawnień lub rekordu oznacza HTTP 404.
+    """
     statement = _email_select().where(
         Email.email_id == email_id,
         Email.recipient_id == user.user_id,
@@ -81,6 +113,16 @@ def create_email(
     db: DbSession,
     user: Annotated[User, Depends(get_current_user)],
 ):
+    """Zapisuje nową wiadomość od zalogowanego nadawcy.
+    
+    email_data: Treść, adres odbiorcy i opcjonalna kategoria.
+    
+    db: Sesja bazy danych.
+    
+    user: Zalogowany nadawca.
+    
+    Zwraca: Zapisany e-mail; brak odbiorcy lub kategorii oznacza HTTP 404.
+    """
     recipient = db.scalar(
         select(User).where(User.email == email_data.recipient_email)
     )

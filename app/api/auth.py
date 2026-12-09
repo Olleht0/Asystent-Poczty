@@ -26,6 +26,14 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 DbSession = Annotated[Session, Depends(get_db)]
 
 def issue_session(db: Session, user: User) -> AuthResponse:
+    """Tworzy sesję uwierzytelnienia dla wskazanego użytkownika.
+    
+    db: Sesja bazy danych, w której zapisywany jest skrót tokenu.
+    
+    user: Użytkownik, dla którego ma zostać wystawiony token.
+    
+    Zwraca: Dane tokenu, datę wygaśnięcia oraz dane użytkownika.
+    """
     token = secrets.token_urlsafe(32)
     expires_at = utc_now_naive() + timedelta(hours=ACCESS_TOKEN_TTL_HOURS)
     db.add(
@@ -44,6 +52,14 @@ def issue_session(db: Session, user: User) -> AuthResponse:
 
 @router.post("/register", response_model=AuthResponse, status_code=201)
 def register(payload: AuthCredentials, db: DbSession):
+    """Rejestruje nowe konto i od razu tworzy sesję użytkownika.
+    
+    payload: Zweryfikowany adres e-mail i hasło.
+    
+    db: Sesja bazy danych.
+    
+    Zwraca: Dane nowej sesji; przy zajętym adresie zgłasza HTTP 409.
+    """
     user = User(email=payload.email, password=hash_password(payload.password))
     db.add(user)
     try:
@@ -58,6 +74,14 @@ def register(payload: AuthCredentials, db: DbSession):
 
 @router.post("/login", response_model=AuthResponse)
 def login(payload: AuthCredentials, db: DbSession):
+    """Weryfikuje dane logowania i wystawia nową sesję.
+    
+    payload: Dane logowania przekazane przez klienta.
+    
+    db: Sesja bazy danych.
+    
+    Zwraca: Dane sesji; przy nieprawidłowych danych zgłasza HTTP 401.
+    """
     user = db.scalar(select(User).where(User.email == payload.email))
     if user is None or not verify_password(payload.password, user.password):
         raise HTTPException(
@@ -69,6 +93,12 @@ def login(payload: AuthCredentials, db: DbSession):
 
 @router.get("/me", response_model=AuthUserRead)
 def get_authenticated_user(user: CurrentUser):
+    """Udostępnia dane aktualnie uwierzytelnionego użytkownika.
+    
+    user: Użytkownik ustalony przez zależność uwierzytelniającą.
+    
+    Zwraca: Dane użytkownika zgodne ze schematem odpowiedzi.
+    """
     return user
 
 @router.post("/logout")
@@ -79,6 +109,16 @@ def logout(
     user: CurrentUser,
     db: DbSession,
 ):
+    """Unieważnia bieżącą sesję na podstawie tokenu Bearer.
+    
+    credentials: Dane nagłówka Authorization.
+    
+    user: Aktualnie zalogowany użytkownik.
+    
+    db: Sesja bazy danych.
+    
+    Zwraca: Potwierdzenie wylogowania; brak tokenu oznacza HTTP 401.
+    """
     if credentials is None:
         raise HTTPException(status_code=401, detail="Brak tokenu sesji")
 
