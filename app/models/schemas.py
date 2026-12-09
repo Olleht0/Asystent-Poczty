@@ -72,3 +72,46 @@ class AuthResponse(BaseModel):
     token_type: Literal["bearer"] = "bearer"
     expires_at: datetime
     user: AuthUserRead
+
+class ClassificationRead(BaseModel):
+    """Waliduje kategorię, priorytet i ocenę bezpieczeństwa modelu."""
+    model_config = ConfigDict(extra="forbid")
+    category: Literal["social", "work", "spam"]
+    priority: Literal[
+        "not-important", "less-important", "important",
+        "more-important", "very-important",
+    ]
+    confidence: float = Field(ge=0, le=1)
+    suspicious_content: bool
+
+
+class SummaryRead(BaseModel):
+    """Waliduje streszczenie wiadomości."""
+    model_config = ConfigDict(extra="forbid")
+    summary: str = Field(min_length=1, max_length=4000)
+
+
+class TaskSuggestion(BaseModel):
+    """Opisuje proponowane zadanie, jeszcze nie zapisane w bazie."""
+    model_config = ConfigDict(extra="forbid")
+    body: str = Field(min_length=1, max_length=2000)
+    due_date: date | None
+
+
+class TaskExtractionRead(BaseModel):
+    """Waliduje listę zadań wyodrębnionych przez model."""
+    model_config = ConfigDict(extra="forbid")
+    tasks: list[TaskSuggestion] = Field(max_length=30)
+
+
+class ReplyRead(BaseModel):
+    """Przechowuje propozycję odpowiedzi, bez jej wysyłania."""
+    model_config = ConfigDict(extra="forbid")
+    reply: str = Field(min_length=1, max_length=10000)
+
+
+class AnalysisRead(ClassificationRead):
+    """Zwraca wynik analizy i propozycje zadań dla wiadomości."""
+    email_id: int
+    summary: str
+    tasks: list[TaskSuggestion]

@@ -75,12 +75,32 @@ with tab1:
                 st.divider()
                 st.write(email["body"])
 
-                st.button(
-                    "🤖 Analizuj przez AI",
-                    key=f"analyze_{email['email_id']}",
-                    disabled=True,
-                    help="Funkcja dostępna w kolejnym etapie",
-                )
+                # Analiza i szkic odpowiedzi są oddzielnymi operacjami.
+                for action, label in (("analysis", "🤖 Analizuj przez AI"),
+                                      ("reply", "Przygotuj odpowiedź")):
+                    if st.button(label, key=f"{action}_{email['email_id']}"):
+                        try:
+                            with st.spinner("Przetwarzanie wiadomości..."):
+                                ai_response = requests.post(
+                                    f"{API_URL}/emails/{email['email_id']}/{action}",
+                                    headers={"Authorization": f"Bearer {st.session_state['auth_token']}"},
+                                    timeout=int(os.getenv("AI_REQUEST_TIMEOUT", "400")),
+                                )
+                                ai_response.raise_for_status()
+                            result = ai_response.json()
+                            if action == "analysis":
+                                st.write(f"Kategoria: {result['category']}")
+                                st.write(f"Priorytet: {result['priority']}")
+                                st.write(f"Pewność deklarowana: {result['confidence']}")
+                                if result["suspicious_content"]:
+                                    st.warning("Model wykrył podejrzaną treść.")
+                                st.text(result["summary"])
+                                for task in result["tasks"]:
+                                    st.text(f"Zadanie: {task['body']} | Termin: {task['due_date'] or 'brak'}")
+                            else:
+                                st.text(result["reply"])
+                        except requests.RequestException:
+                            st.error("Nie udało się wykonać operacji AI.")
 
     except requests.RequestException as error:
         st.error(
@@ -101,7 +121,7 @@ with tab2:
         )
 
         if submitted:
-            if not sender.strip() or not subject.strip() or not body.strip():
+            if not recipient_email.strip() or not body.strip():
                 st.warning("Wypełnij wszystkie pola.")
             else:
                 try:
@@ -111,8 +131,7 @@ with tab2:
                             "Authorization": f"Bearer {st.session_state['auth_token']}"
                         },
                         json={
-                            "sender": sender,
-                            "subject": subject,
+                            "recipient_email": recipient_email,
                             "body": body,
                         },
                         timeout=10,
