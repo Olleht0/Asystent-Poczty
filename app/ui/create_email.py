@@ -1,7 +1,6 @@
 import requests
 import streamlit as st
 
-
 def render_create_email(
     api_url: str,
     headers: dict[str, str],
