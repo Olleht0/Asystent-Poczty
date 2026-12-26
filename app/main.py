@@ -9,10 +9,9 @@ from app.models import database_models  # rejestracja tabel
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Obsługuje cykl życia aplikacji FastAPI i inicjalizuje bazę na starcie.
-    
+    """
+    Obsługuje cykl życia aplikacji FastAPI i inicjalizuje bazę na starcie.
     app: Instancja aplikacji FastAPI przekazana przez framework.
-    
     Generuje: Punkt przejścia między uruchamianiem a zamykaniem aplikacji.
     """
     initialize_database()
@@ -30,8 +29,8 @@ app.include_router(auth_router)
 
 @app.get("/")
 def root():
-    """Udostępnia prosty endpoint informacyjny pod adresem głównym.
-    
+    """
+    Udostępnia prosty endpoint informacyjny pod adresem głównym.
     Zwraca: Słownik z komunikatem o działającym API.
     """
     return {"message": "Email Assistant API działa!"}

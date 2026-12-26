@@ -7,28 +7,28 @@ def render_create_email(
     defaults: dict[str, str] | None = None,
 ) -> None:
     defaults = defaults or {}
-    with st.container(border=True):
-        with st.form("create_email_form"):
-            with st.container(border=True):
-                recipient_email = st.text_input(
-                    "E-mail odbiorcy",
-                    value=defaults.get("recipient_email", ""),
-                )
-            with st.container(border=True):
-                body = st.text_area(
-                    "Treść wiadomości",
-                    value=defaults.get("body", ""),
-                    height=260,
-                )
-            with st.container(border=True):
-                submitted = st.form_submit_button(
-                    "Wyślij wiadomość",
-                    use_container_width=True,
-                )
+    with st.form("create_email_form"):
+        recipient_email = st.text_input(
+            "E-mail odbiorcy",
+            value=defaults.get("recipient_email", ""),
+        )
+        subject = st.text_input(
+            "Temat",
+            value=defaults.get("subject", ""),
+        )
+        body = st.text_area(
+            "Treść wiadomości",
+            value=defaults.get("body", ""),
+            height=260,
+        )
+        submitted = st.form_submit_button(
+            "Wyślij wiadomość",
+            use_container_width=True,
+        )
 
     if submitted:
-        if not recipient_email.strip() or not body.strip():
-            st.warning("Podaj odbiorcę i treść wiadomości.")
+        if not recipient_email.strip() or not subject.strip() or not body.strip():
+            st.warning("Podaj odbiorcę, temat i treść wiadomości.")
             return
 
         try:
@@ -37,6 +37,7 @@ def render_create_email(
                 headers=headers,
                 json={
                     "recipient_email": recipient_email.strip(),
+                    "subject": subject.strip(),
                     "body": body.strip(),
                     "category_id": None,
                 },

@@ -1,4 +1,21 @@
 services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+
+  ollama-model:
+    image: ollama/ollama:latest
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: llama3.2:3b
+    depends_on:
+      - ollama
+    entrypoint: ["/bin/sh", "-c", "until ollama list >/dev/null 2>&1; do sleep 2; done; ollama pull \"$${OLLAMA_MODEL}\""]
+    restart: "no"
+
   api:
     build: .
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000
@@ -14,10 +31,16 @@ services:
     command: streamlit run app/ui/dashboard.py --server.address=0.0.0.0 --server.port=8080
     environment:
       API_URL: http://api:8000
+      OLLAMA_HOST: http://ollama:11434
+      OLLAMA_MODEL: llama3.2:3b
     ports:
       - "8080:8080"
     depends_on:
-      - api
+      api:
+        condition: service_started
+      ollama-model:
+        condition: service_completed_successfully
 
 volumes:
   email_data:
+  ollama_data:

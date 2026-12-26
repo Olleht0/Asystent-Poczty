@@ -1,7 +1,6 @@
 from datetime import date, datetime
 from sqlalchemy import (
     Boolean,
-    CheckConstraint,
     Date,
     DateTime,
     Float,
@@ -32,9 +31,9 @@ class UserSession(Base):
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
 
-class State(Base):
-    """Definiuje słownik możliwych stanów wiadomości."""
-    __tablename__ = "states"
+class TaskState(Base):
+    """Definiuje słownik możliwych stanów zadania."""
+    __tablename__ = "task_states"
 
     state_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     name: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
@@ -64,11 +63,12 @@ class Email(Base):
     recipient_id: Mapped[int] = mapped_column(
         "to", ForeignKey("users.user_id"), nullable=False
     )
+    subject: Mapped[str] = mapped_column(
+        String(255), nullable=False, default=""
+    )
     body: Mapped[str] = mapped_column(Text, nullable=False)
     received_at: Mapped[date] = mapped_column(Date, nullable=False)
-    state_id: Mapped[int] = mapped_column(
-        ForeignKey("states.state_id"), nullable=False
-    )
+    read: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     category_id: Mapped[int | None] = mapped_column(
         ForeignKey("categories.category_id"), nullable=True
     )
@@ -76,12 +76,6 @@ class Email(Base):
 class Task(Base):
     """Reprezentuje zadanie użytkownika z terminem, statusem i weryfikacją."""
     __tablename__ = "tasks"
-    __table_args__ = (
-        CheckConstraint(
-            "status IN ('not started', 'started', 'finished')",
-            name="ck_tasks_status",
-        ),
-    )
 
     task_id: Mapped[int] = mapped_column(Integer, primary_key=True)
     user_id: Mapped[int] = mapped_column(
@@ -89,8 +83,8 @@ class Task(Base):
     )
     body: Mapped[str] = mapped_column(Text, nullable=False)
     due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
-    status: Mapped[str] = mapped_column(
-        String(20), nullable=False, default="not started"
+    state_id: Mapped[int] = mapped_column(
+        ForeignKey("task_states.state_id"), nullable=False
     )
     verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 

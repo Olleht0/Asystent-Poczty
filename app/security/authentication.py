@@ -19,10 +19,9 @@ DbSession = Annotated[Session, Depends(get_db)]
 bearer_scheme = HTTPBearer(auto_error=False)
 
 def hash_password(password: str) -> str:
-    """Tworzy bezpieczny skrót hasła z losową solą za pomocą PBKDF2-HMAC.
-    
+    """
+    Tworzy bezpieczny skrót hasła z losową solą za pomocą PBKDF2-HMAC.
     password: Hasło w postaci tekstowej.
-    
     Zwraca: Tekst zawierający algorytm, liczbę iteracji, sól i skrót.
     """
     salt = secrets.token_bytes(16)
@@ -35,12 +34,10 @@ def hash_password(password: str) -> str:
     )
 
 def verify_password(password: str, stored_hash: str) -> bool:
-    """Sprawdza hasło na podstawie wcześniej zapisanego skrótu.
-    
+    """
+    Sprawdza hasło na podstawie wcześniej zapisanego skrótu.
     password: Hasło podane podczas logowania.
-    
     stored_hash: Zakodowane parametry i skrót hasła z bazy.
-    
     Zwraca: True przy zgodności hasła; w przeciwnym razie False.
     """
     try:
@@ -66,17 +63,16 @@ def verify_password(password: str, stored_hash: str) -> bool:
     return secrets.compare_digest(actual_digest, expected_digest)
 
 def hash_access_token(token: str) -> str:
-    """Oblicza skrót SHA-256 tokenu służący do wyszukiwania sesji.
-    
+    """
+    Oblicza skrót SHA-256 tokenu służący do wyszukiwania sesji.
     token: Jawny token dostępu.
-    
     Zwraca: Skrót tokenu zapisany szesnastkowo.
     """
     return hashlib.sha256(token.encode("utf-8")).hexdigest()
 
 def utc_now_naive() -> datetime:
-    """Pobiera aktualny czas UTC bez informacji o strefie czasowej.
-    
+    """
+    Pobiera aktualny czas UTC bez informacji o strefie czasowej.
     Zwraca: Obiekt datetime zgodny z datami przechowywanymi w bazie.
     """
     return datetime.now(timezone.utc).replace(tzinfo=None)
@@ -87,12 +83,10 @@ def get_current_user(
     ],
     db: DbSession,
 ) -> User:
-    """Weryfikuje token Bearer i wyszukuje przypisanego do niego użytkownika.
-    
+    """
+    Weryfikuje token Bearer i wyszukuje przypisanego do niego użytkownika.
     credentials: Dane uwierzytelnienia odczytane z nagłówka HTTP.
-    
     db: Sesja bazy danych.
-    
     Zwraca: Obiekt User; nieprawidłowa lub wygasła sesja oznacza HTTP 401.
     """
     if credentials is None or credentials.scheme.lower() != "bearer":

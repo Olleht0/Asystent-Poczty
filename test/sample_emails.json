@@ -1,0 +1,56 @@
+[
+  {
+    "sender_email": "test2@email.com",
+    "recipient_email": "test1@email.com",
+    "subject": "Spotkanie zespołu projektowego",
+    "body": "Cześć,\n\nCzy możemy spotkać się w środę o 10:00, żeby omówić postępy projektu? Przygotuję krótkie podsumowanie wykonanych zadań.\n\nPozdrawiam"
+  },
+  {
+    "sender_email": "test3@email.com",
+    "recipient_email": "test1@email.com",
+    "subject": "Faktura za materiały",
+    "body": "Dzień dobry,\n\nW załączniku przesyłam fakturę za materiały zamówione w zeszłym tygodniu. Proszę o jej opłacenie do końca miesiąca.\n\nPozdrawiam"
+  },
+  {
+    "sender_email": "test4@email.com",
+    "recipient_email": "test1@email.com",
+    "subject": "Prośba o opinię do raportu",
+    "body": "Cześć,\n\nCzy możesz przejrzeć wstępną wersję raportu i przesłać uwagi do piątku? Szczególnie zależy mi na sprawdzeniu wniosków w ostatniej sekcji.\n\nDzięki"
+  },
+  {
+    "sender_email": "test5@email.com",
+    "recipient_email": "test1@email.com",
+    "subject": "Rezerwacja sali na warsztaty",
+    "body": "Dzień dobry,\n\nZarezerwowałem salę konferencyjną na warsztaty na początku przyszłego tygodnia, w godzinach 9:00–12:00. Proszę dać znać, jeśli potrzebny będzie projektor.\n\nPozdrawiam"
+  },
+  {
+    "sender_email": "test6@email.com",
+    "recipient_email": "test1@email.com",
+    "subject": "Zmiana terminu rozmowy",
+    "body": "Cześć,\n\nCzy możemy przesunąć jutrzejszą rozmowę z 13:00 na 14:30? Jeśli ta godzina nie pasuje, zaproponuj proszę inny termin.\n\nPozdrawiam"
+  },
+  {
+    "sender_email": "test7@email.com",
+    "recipient_email": "test1@email.com",
+    "subject": "Materiały do prezentacji",
+    "body": "Hej,\n\nWysłałem już materiały do prezentacji na wspólny dysk. Brakuje jeszcze slajdu z podsumowaniem, który przygotuję jutro rano.\n\nMiłego dnia"
+  },
+  {
+    "sender_email": "test8@email.com",
+    "recipient_email": "test1@email.com",
+    "subject": "Zaproszenie na spotkanie absolwentów",
+    "body": "Cześć,\n\nW przyszłą sobotę organizujemy spotkanie naszej grupy ze studiów. Daj znać, czy będziesz — rezerwujemy stolik dla chętnych.\n\nDo zobaczenia"
+  },
+  {
+    "sender_email": "test9@email.com",
+    "recipient_email": "test1@email.com",
+    "subject": "Przypomnienie o terminie",
+    "body": "Dzień dobry,\n\nPrzypominam, że formularz zgłoszeniowy należy wysłać do piątku. Jeśli potrzebujesz pomocy przy jego uzupełnieniu, jestem dostępny po południu.\n\nPozdrawiam"
+  },
+  {
+    "sender_email": "test10@email.com",
+    "recipient_email": "test1@email.com",
+    "subject": "Dziękuję za wczorajszą pomoc",
+    "body": "Cześć,\n\nDziękuję za pomoc przy konfiguracji środowiska. Wszystko działa już poprawnie. Odwdzięczę się przy najbliższej okazji!\n\nPozdrawiam"
+  }
+]

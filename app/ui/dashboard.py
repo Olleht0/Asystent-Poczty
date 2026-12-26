@@ -84,25 +84,23 @@ def _render_sidebar(*, show_categories: bool = True) -> None:
             with st.container(border=True):
                 st.subheader("Kategorie")
                 for category_name in CATEGORIES:
-                    with st.container(border=True):
-                        selected = (
-                            st.session_state.get("selected_category", "Wszystkie")
-                            == category_name
-                        )
-                        if st.button(
-                            category_name,
-                            key=f"category_{category_name}",
-                            use_container_width=True,
-                            type="primary" if selected else "secondary",
-                        ):
-                            st.session_state["selected_category"] = category_name
-                            st.rerun()
+                    selected = (
+                        st.session_state.get("selected_category", "Wszystkie")
+                        == category_name
+                    )
+                    if st.button(
+                        category_name,
+                        key=f"category_{category_name}",
+                        use_container_width=True,
+                        type="primary" if selected else "secondary",
+                    ):
+                        st.session_state["selected_category"] = category_name
+                        st.rerun()
 
 def _render_dashboard(emails: list[dict]) -> None:
     _render_sidebar(show_categories=True)
-    with st.container(border=True):
-        st.title("Email Assistant")
-        st.caption("Inteligentny asystent poczty elektronicznej")
+
+    st.title("Email Assistant")
 
     selected_category = st.session_state.get("selected_category", "Wszystkie")
 
@@ -115,28 +113,42 @@ def _render_dashboard(emails: list[dict]) -> None:
             if email["category_id"] == category_id
         ]
 
-    with st.container(border=True):
-        st.subheader(selected_category)
+    st.subheader(selected_category)
     if not filtered_emails:
         with st.container(border=True):
             st.info("Brak wiadomości w tej kategorii.")
         return
 
+    table_rows = []
     for email in filtered_emails:
-        with st.container(border=True):
-            sender_column, action_column = st.columns([5, 1])
-            with sender_column:
-                st.markdown(f"**Od:** {email['sender_email']}")
-                st.caption(f"{email['received_at']}")
-                preview = email["body"].strip().replace("\n", " ")
-                st.write(preview[:180] + ("..." if len(preview) > 180 else ""))
-            with action_column:
-                if st.button(
-                    "Otwórz",
-                    key=f"open_{email['email_id']}",
-                    use_container_width=True,
-                ):
-                    st.session_state["selected_email_id"] = email["email_id"]
+        preview = email["body"].strip().replace("\n", " ")
+        table_rows.append(
+            {
+                "Od": email["sender_email"],
+                "Temat": email.get("subject") or "(Bez tematu)",
+                "Podgląd": preview[:180] + ("..." if len(preview) > 180 else ""),
+                "Data": email["received_at"],
+            }
+        )
+
+    selection = st.dataframe(
+        table_rows,
+        hide_index=True,
+        use_container_width=True,
+        on_select="rerun",
+        selection_mode="single-row",
+        column_config={
+            "Od": st.column_config.TextColumn("Od", width="medium"),
+            "Temat": st.column_config.TextColumn("Temat", width="medium"),
+            "Podgląd": st.column_config.TextColumn("Podgląd", width="large"),
+            "Data": st.column_config.TextColumn("Data", width="small"),
+        },
+    )
+    selected_rows = selection["selection"]["rows"]
+    if selected_rows:
+        st.session_state["selected_email_id"] = (
+            filtered_emails[selected_rows[0]]["email_id"]
+        )
 
     selected_email_id = st.session_state.get("selected_email_id")
     if selected_email_id is not None:
@@ -162,13 +174,11 @@ if st.session_state.get("page") == "create":
     _render_sidebar(show_categories=False)
     title_column, back_column = st.columns([5, 1])
     with title_column:
-        with st.container(border=True):
-            st.title("Nowa wiadomość")
+        st.title("Nowa wiadomość")
     with back_column:
-        with st.container(border=True):
-            if st.button("Powrót", use_container_width=True):
-                st.session_state.pop("page", None)
-                st.rerun()
+        if st.button("Powrót", use_container_width=True):
+            st.session_state.pop("page", None)
+            st.rerun()
     render_create_email(
         API_URL,
         _auth_headers(),

@@ -7,16 +7,12 @@ def _submit_auth_request(
     email: str,
     password: str,
 ) -> None:
-    """Wysyła formularz logowania lub rejestracji do backendu i zapisuje sesję.
-    
-    api_url: Bazowy adres API.
-    
-    endpoint: Nazwa operacji auth, np. login lub register.
-    
+    """
+    Wysyła formularz logowania lub rejestracji do backendu i zapisuje sesję.
+    api_url: Bazowy adres API.   
+    endpoint: Nazwa operacji auth, np. login lub register.  
     email: Adres e-mail z formularza.
-    
     password: Hasło z formularza.
-    
     Zwraca: Brak; aktualizuje stan sesji Streamlit albo wyświetla błąd.
     """
     try:
@@ -47,15 +43,11 @@ def _submit_auth_request(
     st.rerun()
 
 def render_login(api_url: str) -> None:
-    """Wyświetla formularze logowania i rejestracji w interfejsie Streamlit.
-    
+    """
+    Wyświetla formularze logowania i rejestracji w interfejsie Streamlit.
     api_url: Bazowy adres API uwierzytelniania.
-    
     Zwraca: Brak; renderuje formularze i obsługuje ich zatwierdzenie.
     """
-    with st.container(border=True):
-        st.subheader("Zaloguj się lub utwórz konto")
-
     st.subheader("Zaloguj się lub utwórz konto")
     login_column, register_column = st.columns(2, gap="large")
 
